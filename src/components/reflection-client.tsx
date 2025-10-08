@@ -9,11 +9,10 @@ import {
   Star,
 } from "lucide-react";
 
-import type { FullAyahData, User } from "@/lib/types";
-import { USERS, PAST_REFLECTIONS } from "@/lib/mock-data";
+import type { FullAyahData } from "@/lib/types";
+import { PAST_REFLECTIONS } from "@/lib/mock-data";
 import { getPersonalizedInsightsAction } from "@/app/actions";
 import { PrayerBeadsIcon } from "@/components/icons";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -44,7 +43,6 @@ export function ReflectionClient({
   const { toast } = useToast();
   const [isPending, startTransition] = useTransition();
 
-  const [currentUser] = useState<User>(USERS[0]);
   const [reflection, setReflection] = useState<string>("");
   const [isRead, setIsRead] = useState<boolean>(false);
 
@@ -75,8 +73,7 @@ export function ReflectionClient({
   const handleGetInsights = async () => {
     setInsights({ loading: true, data: null, open: true });
     startTransition(async () => {
-      const pastReflections = PAST_REFLECTIONS[currentUser.id] || [];
-      const allReflections = reflection ? [...pastReflections, reflection] : pastReflections;
+      const allReflections = reflection ? [...PAST_REFLECTIONS, reflection] : PAST_REFLECTIONS;
 
       const result = await getPersonalizedInsightsAction({
         dailyAyah: initialAyahData.arabic.text,
@@ -98,14 +95,10 @@ export function ReflectionClient({
               Daily Ayah Reflections
             </h1>
           </div>
-          <Avatar className="h-12 w-12 border-2 border-accent">
-            <AvatarImage
-              src={currentUser.avatar}
-              alt={currentUser.name}
-              data-ai-hint="person"
-            />
-            <AvatarFallback>{currentUser.name.charAt(0)}</AvatarFallback>
-          </Avatar>
+          <div className="flex items-center space-x-2">
+            <Moon className="h-5 w-5" />
+            <span className="text-sm">Dark Mode</span>
+          </div>
         </div>
       </header>
 
@@ -173,7 +166,7 @@ export function ReflectionClient({
                 <Label
                   htmlFor="reflection"
                   className="mb-2 block text-lg font-semibold"
-                >{`What did you learn today, ${currentUser.name}?`}</Label>
+                >What did you learn today?</Label>
                 <Textarea
                   id="reflection"
                   placeholder="Share your thoughts..."

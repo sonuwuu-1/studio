@@ -38,13 +38,6 @@ export type FullAyahData = {
   transliteration: AyahData;
 };
 
-export type User = {
-  id: string;
-  name: string;
-  avatar: string;
-};
-
 export type Reflection = {
-  userId: string;
   text: string;
 };
