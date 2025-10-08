@@ -32,7 +32,6 @@ import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 
 export function ReflectionClient({
@@ -42,9 +41,6 @@ export function ReflectionClient({
 }) {
   const { toast } = useToast();
   const [isPending, startTransition] = useTransition();
-
-  const [reflection, setReflection] = useState<string>("");
-  const [isRead, setIsRead] = useState<boolean>(false);
 
   const [insights, setInsights] = useState<{
     loading: boolean;
@@ -56,30 +52,14 @@ export function ReflectionClient({
     open: false,
   });
 
-  const handleReflectionChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-    setReflection(e.target.value);
-  };
-
-  const handleMarkAsRead = (checked: boolean) => {
-    setIsRead(checked);
-    if(checked) {
-        toast({
-            title: "Marked as Read",
-            description: "Great job on completing your daily reflection!",
-        });
-    }
-  };
-
   const handleGetInsights = async () => {
     setInsights({ loading: true, data: null, open: true });
     startTransition(async () => {
-      const allReflections = reflection ? [...PAST_REFLECTIONS, reflection] : PAST_REFLECTIONS;
-
       const result = await getPersonalizedInsightsAction({
         dailyAyah: initialAyahData.arabic.text,
         englishTranslation: initialAyahData.english.text,
         urduTranslation: initialAyahData.urdu.text,
-        pastReflections: allReflections,
+        pastReflections: PAST_REFLECTIONS,
       });
       setInsights({ loading: false, data: result.insights, open: true });
     });
@@ -153,33 +133,10 @@ export function ReflectionClient({
                 </TabsContent>
               </Tabs>
             </CardContent>
-          </Card>
-
-          <Card className="shadow-lg">
-            <CardHeader>
-              <CardTitle className="font-headline text-2xl text-primary">
-                Daily Reflections
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-6">
-              <div>
-                <Label
-                  htmlFor="reflection"
-                  className="mb-2 block text-lg font-semibold"
-                >What did you learn today?</Label>
-                <Textarea
-                  id="reflection"
-                  placeholder="Share your thoughts..."
-                  value={reflection}
-                  onChange={handleReflectionChange}
-                  className="min-h-[120px] text-base"
-                />
-              </div>
-              <div className="flex flex-col items-center justify-between gap-4 sm:flex-row">
-                 <div className="flex items-center space-x-2">
-                    <Switch id="mark-as-read" onCheckedChange={handleMarkAsRead} checked={isRead} />
-                    <Label htmlFor="mark-as-read">Mark as Read</Label>
-                </div>
+             <CardFooter className="flex flex-wrap items-center justify-between gap-6 rounded-b-lg bg-primary/5 py-4 text-sm text-muted-foreground">
+                <div className="flex items-center gap-2"><BookOpen className="h-4 w-4 text-primary"/><span>Read</span></div>
+                <div className="flex items-center gap-2"><PrayerBeadsIcon className="h-4 w-4 text-primary"/><span>Reflect</span></div>
+                <div className="flex items-center gap-2"><Sparkles className="h-4 w-4 text-primary"/><span>Discover</span></div>
                 <Button onClick={handleGetInsights} disabled={isPending}>
                   {isPending ? (
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -188,14 +145,9 @@ export function ReflectionClient({
                   )}
                   Get Personalized Insights
                 </Button>
-              </div>
-            </CardContent>
-             <CardFooter className="flex flex-wrap items-center justify-center gap-6 rounded-b-lg bg-primary/5 py-4 text-sm text-muted-foreground">
-                    <div className="flex items-center gap-2"><BookOpen className="h-4 w-4 text-primary"/><span>Read</span></div>
-                    <div className="flex items-center gap-2"><PrayerBeadsIcon className="h-4 w-4 text-primary"/><span>Reflect</span></div>
-                    <div className="flex items-center gap-2"><Sparkles className="h-4 w-4 text-primary"/><span>Discover</span></div>
-                </CardFooter>
+            </CardFooter>
           </Card>
+
         </div>
       </main>
 
