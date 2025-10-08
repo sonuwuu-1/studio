@@ -10,8 +10,7 @@ import {
 } from "lucide-react";
 
 import type { FullAyahData } from "@/lib/types";
-import { PAST_REFLECTIONS } from "@/lib/mock-data";
-import { getPersonalizedInsightsAction } from "@/app/actions";
+import { getLessonAction } from "@/app/actions";
 import { PrayerBeadsIcon } from "@/components/icons";
 import {
   Card,
@@ -31,7 +30,7 @@ export function ReflectionClient({
 }) {
   const [isPending, startTransition] = useTransition();
 
-  const [insights, setInsights] = useState<{
+  const [lesson, setLesson] = useState<{
     loading: boolean;
     data: string | null;
   }>({
@@ -42,13 +41,12 @@ export function ReflectionClient({
   useEffect(() => {
     const generateInsights = () => {
       startTransition(async () => {
-        const result = await getPersonalizedInsightsAction({
+        const result = await getLessonAction({
           dailyAyah: initialAyahData.arabic.text,
           englishTranslation: initialAyahData.english.text,
           urduTranslation: initialAyahData.urdu.text,
-          pastReflections: PAST_REFLECTIONS,
         });
-        setInsights({ loading: false, data: result.insights });
+        setLesson({ loading: false, data: result.lesson });
       });
     };
 
@@ -132,18 +130,18 @@ export function ReflectionClient({
                   Tafsir
                 </CardTitle>
                 <CardDescription>
-                  Personalized insights based on today's Ayah.
+                  A lesson based on today's Ayah.
                 </CardDescription>
               </CardHeader>
               <CardContent>
-              {insights.loading ? (
+              {lesson.loading ? (
                 <div className="flex flex-col items-center justify-center gap-4 py-8">
                     <Loader2 className="h-8 w-8 animate-spin text-primary" />
-                    <p className="text-muted-foreground">Generating your personalized summary...</p>
+                    <p className="text-muted-foreground">Generating your daily lesson...</p>
                 </div>
             ) : (
                  <div className="space-y-4 text-base text-foreground/90 max-h-[60vh] overflow-y-auto pr-2">
-                    {insights.data?.split('\n').map((line, i) => <p key={i}>{line}</p>)}
+                    {lesson.data?.split('\n').map((line, i) => <p key={i}>{line}</p>)}
                 </div>
             )}
               </CardContent>
