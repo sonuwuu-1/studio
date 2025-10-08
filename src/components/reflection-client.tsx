@@ -1,10 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import { useTheme } from "next-themes";
 import {
   Loader2,
   Moon,
   Star,
+  Sun,
 } from "lucide-react";
 
 import type { FullAyahData } from "@/lib/types";
@@ -19,6 +21,7 @@ import {
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Button } from "./ui/button";
 
 function TafsirContent({ content }: { content: string | null }) {
   if (!content) return null;
@@ -27,13 +30,17 @@ function TafsirContent({ content }: { content: string | null }) {
     const boldPattern = `(?:\\*\\*|<b>)${title}(?:\\*\\*|</b>):?`;
     // This regex looks for the title (bolded) and captures content until the next bolded title or end of string.
     const regex = new RegExp(`${boldPattern}([\\s\\S]*?)(?=(?:\\*\\*|<b>)|$)`, 'i');
-    const match = content.match(regex);
+    let match = content.match(regex);
     
     // Fallback: if the AI doesn't use bold, just split by the plain title string.
-    if (!match && content.includes(title)) {
-        const parts = content.split(title + ':');
+    if ((!match || !match[1]) && content.includes(title)) {
+        const parts = content.split(title);
         if (parts.length > 1) {
-            const subsequentText = parts[1];
+            let subsequentText = parts[1];
+            if (subsequentText.startsWith(':')) {
+                subsequentText = subsequentText.substring(1);
+            }
+            
             // Determine the next title to split by
             let nextTitle;
             if (isUrdu) {
@@ -114,6 +121,8 @@ export function ReflectionClient({
       urdu: initialLessonData.urduLesson
     },
   });
+  const { theme, setTheme } = useTheme();
+
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -125,10 +134,15 @@ export function ReflectionClient({
               Daily Ayah Reflections
             </h1>
           </div>
-          <div className="flex items-center space-x-2">
-            <Moon className="h-5 w-5" />
-            <span className="hidden text-sm md:inline">Dark Mode</span>
-          </div>
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+          >
+            <Sun className="h-[1.2rem] w-[1.2rem] rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
+            <Moon className="absolute h-[1.2rem] w-[1.2rem] rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
+            <span className="sr-only">Toggle theme</span>
+          </Button>
         </div>
       </header>
 
@@ -148,7 +162,7 @@ export function ReflectionClient({
             <CardContent className="space-y-6 p-4 pt-6 md:p-6">
               <p
                 dir="rtl"
-                className="font-headline text-right text-3xl leading-relaxed text-foreground md:text-4xl"
+                className="font-headline text-right text-2xl leading-relaxed text-foreground md:text-4xl"
               >
                 {initialAyahData.arabic.text}
               </p>
