@@ -122,6 +122,16 @@ export function ReflectionClient({
                     </Label>
                     <p className="text-lg">{initialAyahData.english.text}</p>
                   </div>
+                  <div className="flex justify-end pt-4">
+                    <Button onClick={handleGetInsights} disabled={isPending}>
+                      {isPending ? (
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      ) : (
+                        <Sparkles className="mr-2 h-4 w-4" />
+                      )}
+                      Get Personalized Insights
+                    </Button>
+                  </div>
                 </TabsContent>
                 <TabsContent value="urdu" className="mt-4 space-y-4 pt-4">
                   <div dir="rtl" className="text-right">
@@ -130,6 +140,16 @@ export function ReflectionClient({
                     </Label>
                     <p className="font-body text-xl">{initialAyahData.urdu.text}</p>
                   </div>
+                  <div className="flex justify-end pt-4" dir="rtl">
+                    <Button onClick={handleGetInsights} disabled={isPending}>
+                      {isPending ? (
+                        <Loader2 className="ml-2 h-4 w-4 animate-spin" />
+                      ) : (
+                        <Sparkles className="ml-2 h-4 w-4" />
+                      )}
+                      ذاتی بصیرت حاصل کریں۔
+                    </Button>
+                  </div>
                 </TabsContent>
               </Tabs>
             </CardContent>
@@ -137,14 +157,6 @@ export function ReflectionClient({
                 <div className="flex items-center gap-2"><BookOpen className="h-4 w-4 text-primary"/><span>Read</span></div>
                 <div className="flex items-center gap-2"><PrayerBeadsIcon className="h-4 w-4 text-primary"/><span>Reflect</span></div>
                 <div className="flex items-center gap-2"><Sparkles className="h-4 w-4 text-primary"/><span>Discover</span></div>
-                <Button onClick={handleGetInsights} disabled={isPending}>
-                  {isPending ? (
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  ) : (
-                    <Sparkles className="mr-2 h-4 w-4" />
-                  )}
-                  Get Personalized Insights
-                </Button>
             </CardFooter>
           </Card>
 
