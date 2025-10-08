@@ -85,7 +85,7 @@ export function ReflectionClient({
   initialLessonData: GenerateLessonOutput;
 }) {
 
-  const [lesson] = useState({
+  const [lesson, setLesson] = useState({
     loading: false,
     data: {
       english: initialLessonData.englishLesson,
