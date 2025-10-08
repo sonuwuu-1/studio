@@ -24,9 +24,10 @@ function TafsirContent({ content }: { content: string | null }) {
   if (!content) return null;
 
   const parseSection = (title: string) => {
-    const regex = new RegExp(`\\*\\*${title}:\\*\\*([\\s\\S]*?)(?=\\n\\*\\*|$)`, 'i');
+    // Regex to handle both markdown (**) and HTML (<b>) bold tags for the title
+    const regex = new RegExp(`(?:\\*\\*|<b>)${title}(?:\\*\\*|</b>):([\\s\\S]*?)(?=\\n(?:\\*\\*|<b>)|$)`, 'i');
     const match = content.match(regex);
-    return match ? match[1].trim() : null;
+    return match ? match[1].trim().replace(/<\/?b>/g, '') : null;
   };
   
   const teachesUsTitle = "What This Ayah Teaches Us";
@@ -48,11 +49,11 @@ function TafsirContent({ content }: { content: string | null }) {
       <div className="space-y-4">
         <div>
           <h3 className="font-bold text-lg mb-2 text-primary">{teachesUsTitle}</h3>
-          <p className="text-base text-foreground/90">{teachesUsContent}</p>
+          <p className="text-base text-foreground/90" dangerouslySetInnerHTML={{ __html: teachesUsContent }} />
         </div>
         <div>
           <h3 className="font-bold text-lg mb-2 text-primary">{whatToDoTitle}</h3>
-          <p className="text-base text-foreground/90">{whatToDoContent}</p>
+          <p className="text-base text-foreground/90" dangerouslySetInnerHTML={{ __html: whatToDoContent }} />
         </div>
       </div>
     );
@@ -63,18 +64,18 @@ function TafsirContent({ content }: { content: string | null }) {
       <div className="space-y-4" dir="rtl">
         <div>
           <h3 className="font-bold text-lg mb-2 text-primary">{urduTeachesUsTitle}</h3>
-          <p className="text-base text-foreground/90">{urduTeachesUsContent}</p>
+          <p className="text-base text-foreground/90" dangerouslySetInnerHTML={{ __html: urduTeachesUsContent }} />
         </div>
         <div>
           <h3 className="font-bold text-lg mb-2 text-primary">{urduWhatToDoTitle}</h3>
-          <p className="text-base text-foreground/90">{urduWhatToDoContent}</p>
+          <p className="text-base text-foreground/90" dangerouslySetInnerHTML={{ __html: urduWhatToDoContent }} />
         </div>
       </div>
     );
   }
 
   // Fallback for old format or if parsing fails
-  return <p>{content}</p>;
+  return <p dangerouslySetInnerHTML={{ __html: content }} />;
 }
 
 export function ReflectionClient({
@@ -85,7 +86,7 @@ export function ReflectionClient({
   initialLessonData: GenerateLessonOutput;
 }) {
 
-  const [lesson, setLesson] = useState({
+  const [lesson] = useState({
     loading: false,
     data: {
       english: initialLessonData.englishLesson,
