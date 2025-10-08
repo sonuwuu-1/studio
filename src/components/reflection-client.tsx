@@ -1,11 +1,9 @@
 "use client";
 
-import { useState, useEffect, useTransition } from "react";
+import { useState, useTransition } from "react";
 import Image from "next/image";
 import {
   BookOpen,
-  CheckCircle2,
-  Circle,
   Loader2,
   Moon,
   Sparkles,
@@ -33,16 +31,11 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Separator } from "@/components/ui/separator";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
-import { Skeleton } from "./ui/skeleton";
-
-type ReflectionsState = Record<string, string>;
-type ReadStatusesState = Record<string, boolean>;
 
 export function ReflectionClient({
   initialAyahData,
@@ -53,15 +46,9 @@ export function ReflectionClient({
   const [isPending, startTransition] = useTransition();
   const heroImage = PlaceHolderImages.find((img) => img.id === "hero-banner");
 
-  const [currentUser, setCurrentUser] = useState<User>(USERS[0]);
-  const [reflections, setReflections] = useState<ReflectionsState>({
-    user1: "",
-    user2: "",
-  });
-  const [readStatuses, setReadStatuses] = useState<ReadStatusesState>({
-    user1: false,
-    user2: false,
-  });
+  const [currentUser] = useState<User>(USERS[0]);
+  const [reflection, setReflection] = useState<string>("");
+  const [isRead, setIsRead] = useState<boolean>(false);
 
   const [insights, setInsights] = useState<{
     loading: boolean;
@@ -73,16 +60,12 @@ export function ReflectionClient({
     open: false,
   });
 
-  const handleUserChange = (userId: string) => {
-    setCurrentUser(USERS.find((u) => u.id === userId)!);
-  };
-
   const handleReflectionChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-    setReflections((prev) => ({ ...prev, [currentUser.id]: e.target.value }));
+    setReflection(e.target.value);
   };
 
   const handleMarkAsRead = (checked: boolean) => {
-    setReadStatuses((prev) => ({ ...prev, [currentUser.id]: checked }));
+    setIsRead(checked);
     if(checked) {
         toast({
             title: "Marked as Read",
@@ -95,8 +78,7 @@ export function ReflectionClient({
     setInsights({ loading: true, data: null, open: true });
     startTransition(async () => {
       const pastReflections = PAST_REFLECTIONS[currentUser.id] || [];
-      const currentReflection = reflections[currentUser.id];
-      const allReflections = currentReflection ? [...pastReflections, currentReflection] : pastReflections;
+      const allReflections = reflection ? [...pastReflections, reflection] : pastReflections;
 
       const result = await getPersonalizedInsightsAction({
         dailyAyah: initialAyahData.arabic.text,
@@ -118,33 +100,14 @@ export function ReflectionClient({
               Daily Ayah Reflections
             </h1>
           </div>
-          <RadioGroup
-            value={currentUser.id}
-            onValueChange={handleUserChange}
-            className="flex items-center gap-4"
-          >
-            {USERS.map((user) => (
-              <div key={user.id} className="flex items-center space-x-2">
-                <RadioGroupItem value={user.id} id={user.id} className="sr-only" />
-                <Label htmlFor={user.id}>
-                  <Avatar
-                    className={`h-12 w-12 cursor-pointer border-2 transition-all ${
-                      currentUser.id === user.id
-                        ? "border-accent"
-                        : "border-transparent opacity-60 hover:opacity-100"
-                    }`}
-                  >
-                    <AvatarImage
-                      src={user.avatar}
-                      alt={user.name}
-                      data-ai-hint="person"
-                    />
-                    <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
-                  </Avatar>
-                </Label>
-              </div>
-            ))}
-          </RadioGroup>
+          <Avatar className="h-12 w-12 border-2 border-accent">
+            <AvatarImage
+              src={currentUser.avatar}
+              alt={currentUser.name}
+              data-ai-hint="person"
+            />
+            <AvatarFallback>{currentUser.name.charAt(0)}</AvatarFallback>
+          </Avatar>
         </div>
       </header>
 
@@ -229,14 +192,14 @@ export function ReflectionClient({
                 <Textarea
                   id="reflection"
                   placeholder="Share your thoughts..."
-                  value={reflections[currentUser.id]}
+                  value={reflection}
                   onChange={handleReflectionChange}
                   className="min-h-[120px]"
                 />
               </div>
               <div className="flex flex-col items-center justify-between gap-4 sm:flex-row">
                  <div className="flex items-center space-x-2">
-                    <Switch id="mark-as-read" onCheckedChange={handleMarkAsRead} checked={readStatuses[currentUser.id]} />
+                    <Switch id="mark-as-read" onCheckedChange={handleMarkAsRead} checked={isRead} />
                     <Label htmlFor="mark-as-read">Mark as Read</Label>
                 </div>
                 <Button onClick={handleGetInsights} disabled={isPending}>
