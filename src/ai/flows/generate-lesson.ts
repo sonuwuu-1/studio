@@ -19,7 +19,8 @@ const GenerateLessonInputSchema = z.object({
 export type GenerateLessonInput = z.infer<typeof GenerateLessonInputSchema>;
 
 const GenerateLessonOutputSchema = z.object({
-  lesson: z.string().describe('A structured lesson based on the daily Ayah.'),
+  englishLesson: z.string().describe('A structured lesson in English based on the daily Ayah.'),
+  urduLesson: z.string().describe('A structured lesson in Urdu based on the daily Ayah.'),
 });
 export type GenerateLessonOutput = z.infer<typeof GenerateLessonOutputSchema>;
 
@@ -37,12 +38,15 @@ const prompt = ai.definePrompt({
   English Translation: {{{englishTranslation}}}
   Urdu Translation: {{{urduTranslation}}}
 
-  Based on the Ayah provided, answer the following two questions directly and concisely:
+  Based on the Ayah provided, generate two separate lessons, one in English and one in Urdu.
 
+  For each language, answer the following two questions directly and concisely:
   1.  **What This Ayah Teaches Us:** Explain the core moral and lesson from this verse.
   2.  **What You Should Do:** Provide clear, actionable steps that a person should take based on these teachings.
   
   Do not provide a general explanation or context of the Ayah. Focus only on the moral and the actions.
+
+  Structure the output for each language with the specified bolded headings.
   `,
 });
 

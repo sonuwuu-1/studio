@@ -48,7 +48,6 @@ function TafsirContent({ content }: { content: string | null }) {
     );
 }
 
-
 export function ReflectionClient({
   initialAyahData,
 }: {
@@ -58,7 +57,10 @@ export function ReflectionClient({
 
   const [lesson, setLesson] = useState<{
     loading: boolean;
-    data: string | null;
+    data: {
+      english: string | null;
+      urdu: string | null;
+    } | null;
   }>({
     loading: true,
     data: null,
@@ -72,7 +74,7 @@ export function ReflectionClient({
           englishTranslation: initialAyahData.english.text,
           urduTranslation: initialAyahData.urdu.text,
         });
-        setLesson({ loading: false, data: result.lesson });
+        setLesson({ loading: false, data: { english: result.englishLesson, urdu: result.urduLesson } });
       });
     };
 
@@ -166,9 +168,22 @@ export function ReflectionClient({
                     <p className="text-muted-foreground">Generating your daily lesson...</p>
                 </div>
             ) : (
-                 <div className="space-y-4 text-base text-foreground/90 max-h-[60vh] overflow-y-auto pr-2">
-                    <TafsirContent content={lesson.data} />
-                </div>
+                 <Tabs defaultValue="english" className="w-full">
+                  <TabsList className="grid w-full grid-cols-2">
+                    <TabsTrigger value="english">English</TabsTrigger>
+                    <TabsTrigger value="urdu">Urdu</TabsTrigger>
+                  </TabsList>
+                  <TabsContent value="english" className="mt-4 space-y-4 pt-4">
+                    <div className="space-y-4 text-base text-foreground/90 max-h-[60vh] overflow-y-auto pr-2">
+                        <TafsirContent content={lesson.data?.english || ''} />
+                    </div>
+                  </TabsContent>
+                  <TabsContent value="urdu" className="mt-4 space-y-4 pt-4">
+                    <div dir="rtl" className="space-y-4 text-base text-foreground/90 max-h-[60vh] overflow-y-auto pr-2 text-right">
+                      <TafsirContent content={lesson.data?.urdu || ''} />
+                    </div>
+                  </TabsContent>
+                 </Tabs>
             )}
               </CardContent>
           </Card>
