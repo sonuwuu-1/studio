@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import Image from "next/image";
 import {
   BookOpen,
   Loader2,
@@ -11,7 +10,6 @@ import {
 
 import type { FullAyahData, User } from "@/lib/types";
 import { USERS, PAST_REFLECTIONS } from "@/lib/mock-data";
-import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { getPersonalizedInsightsAction } from "@/app/actions";
 import { PrayerBeadsIcon } from "@/components/icons";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -44,7 +42,6 @@ export function ReflectionClient({
 }) {
   const { toast } = useToast();
   const [isPending, startTransition] = useTransition();
-  const heroImage = PlaceHolderImages.find((img) => img.id === "hero-banner");
 
   const [currentUser] = useState<User>(USERS[0]);
   const [reflection, setReflection] = useState<string>("");
@@ -112,21 +109,7 @@ export function ReflectionClient({
       </header>
 
       <main>
-        {heroImage && (
-          <div className="relative mb-8 h-48 w-full md:h-64">
-            <Image
-              src={heroImage.imageUrl}
-              alt={heroImage.description}
-              fill
-              className="object-cover"
-              data-ai-hint={heroImage.imageHint}
-              priority
-            />
-            <div className="absolute inset-0 bg-black/30" />
-          </div>
-        )}
-
-        <div className="container mx-auto -mt-32 max-w-4xl space-y-8 px-4 pb-12 md:-mt-40">
+        <div className="container mx-auto max-w-4xl space-y-8 px-4 pb-12 pt-8">
           <Card className="shadow-lg">
             <CardHeader>
               <CardTitle className="font-headline text-2xl text-primary">
