@@ -49,7 +49,7 @@ const prompt = ai.definePrompt({
   - **آپ کو کیا کرنا چاہئے:** (Provide clear, actionable steps that a person should take based on these teachings in Urdu).
 
   Do not provide a general explanation or context of the Ayah. Focus only on the moral and the actions.
-  Ensure the output for each language is clearly structured with the specified bolded headings.
+  Ensure the output for each language is clearly structured with the specified bolded headings, and that there is a line break between the two sections.
   `,
 });
 

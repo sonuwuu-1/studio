@@ -23,25 +23,46 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 function TafsirContent({ content }: { content: string | null }) {
   if (!content) return null;
 
-  const parseSection = (title: string) => {
-    // Regex to handle both markdown (**) and HTML (<b>) bold tags for the title
-    const regex = new RegExp(`(?:\\*\\*|<b>)${title}(?:\\*\\*|</b>):([\\s\\S]*?)(?=\\n(?:\\*\\*|<b>)|$)`, 'i');
+  const parseSection = (title: string, isUrdu = false) => {
+    const boldPattern = `(?:\\*\\*|<b>)${title}(?:\\*\\*|</b>):?`;
+    // This regex looks for the title (bolded) and captures content until the next bolded title or end of string.
+    const regex = new RegExp(`${boldPattern}([\\s\\S]*?)(?=(?:\\*\\*|<b>)|$)`, 'i');
     const match = content.match(regex);
+    
+    // Fallback: if the AI doesn't use bold, just split by the plain title string.
+    if (!match && content.includes(title)) {
+        const parts = content.split(title + ':');
+        if (parts.length > 1) {
+            const subsequentText = parts[1];
+            // Determine the next title to split by
+            let nextTitle;
+            if (isUrdu) {
+                nextTitle = title.includes("سکھاتی ہے") ? "آپ کو کیا کرنا چاہئے" : null;
+            } else {
+                nextTitle = title.includes("Teaches Us") ? "What You Should Do" : null;
+            }
+
+            if (nextTitle && subsequentText.includes(nextTitle)) {
+                return subsequentText.split(nextTitle)[0].trim();
+            }
+            return subsequentText.trim();
+        }
+    }
+    
     return match ? match[1].trim().replace(/<\/?b>/g, '') : null;
   };
-  
+
   const teachesUsTitle = "What This Ayah Teaches Us";
   const whatToDoTitle = "What You Should Do";
   
   const teachesUsContent = parseSection(teachesUsTitle);
   const whatToDoContent = parseSection(whatToDoTitle);
   
-  // Urdu titles
   const urduTeachesUsTitle = "یہ آیت ہمیں کیا سکھاتی ہے";
   const urduWhatToDoTitle = "آپ کو کیا کرنا چاہئے";
 
-  const urduTeachesUsContent = parseSection(urduTeachesUsTitle);
-  const urduWhatToDoContent = parseSection(urduWhatToDoTitle);
+  const urduTeachesUsContent = parseSection(urduTeachesUsTitle, true);
+  const urduWhatToDoContent = parseSection(urduWhatToDoTitle, true);
 
 
   if (teachesUsContent && whatToDoContent) {
@@ -49,11 +70,11 @@ function TafsirContent({ content }: { content: string | null }) {
       <div className="space-y-4">
         <div>
           <h3 className="font-bold text-lg mb-2 text-primary">{teachesUsTitle}</h3>
-          <p className="text-base text-foreground/90" dangerouslySetInnerHTML={{ __html: teachesUsContent }} />
+          <p className="text-base text-foreground/90" dangerouslySetInnerHTML={{ __html: teachesUsContent.replace(/\n/g, '<br />') }} />
         </div>
         <div className="pt-2">
           <h3 className="font-bold text-lg mb-2 text-primary">{whatToDoTitle}</h3>
-          <p className="text-base text-foreground/90" dangerouslySetInnerHTML={{ __html: whatToDoContent }} />
+          <p className="text-base text-foreground/90" dangerouslySetInnerHTML={{ __html: whatToDoContent.replace(/\n/g, '<br />') }} />
         </div>
       </div>
     );
@@ -64,18 +85,18 @@ function TafsirContent({ content }: { content: string | null }) {
       <div className="space-y-4" dir="rtl">
         <div>
           <h3 className="font-bold text-lg mb-2 text-primary">{urduTeachesUsTitle}</h3>
-          <p className="text-base text-foreground/90" dangerouslySetInnerHTML={{ __html: urduTeachesUsContent }} />
+          <p className="text-base text-foreground/90" dangerouslySetInnerHTML={{ __html: urduTeachesUsContent.replace(/\n/g, '<br />') }} />
         </div>
         <div className="pt-2">
           <h3 className="font-bold text-lg mb-2 text-primary">{urduWhatToDoTitle}</h3>
-          <p className="text-base text-foreground/90" dangerouslySetInnerHTML={{ __html: urduWhatToDoContent }} />
+          <p className="text-base text-foreground/90" dangerouslySetInnerHTML={{ __html: urduWhatToDoContent.replace(/\n/g, '<br />') }} />
         </div>
       </div>
     );
   }
 
   // Fallback for old format or if parsing fails
-  return <p dangerouslySetInnerHTML={{ __html: content }} />;
+  return <p dangerouslySetInnerHTML={{ __html: content.replace(/\n/g, '<br />') }} />;
 }
 
 export function ReflectionClient({
