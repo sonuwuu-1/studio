@@ -1,8 +1,8 @@
 import { getDailyAyah } from "@/lib/quran";
+import { getLessonAction } from "@/app/actions";
 import { ReflectionClient } from "@/components/reflection-client";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Terminal } from "lucide-react";
-import Loading from "./loading";
 
 export default async function Home() {
     const ayahData = await getDailyAyah();
@@ -20,6 +20,12 @@ export default async function Home() {
             </div>
         );
     }
+
+    const lessonData = await getLessonAction({
+        dailyAyah: ayahData.arabic.text,
+        englishTranslation: ayahData.english.text,
+        urduTranslation: ayahData.urdu.text,
+    });
     
-    return <ReflectionClient initialAyahData={ayahData} />;
+    return <ReflectionClient initialAyahData={ayahData} initialLessonData={lessonData} />;
 }

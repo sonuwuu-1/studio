@@ -1,17 +1,14 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useState } from "react";
 import {
-  BookOpen,
   Loader2,
   Moon,
-  Sparkles,
   Star,
 } from "lucide-react";
 
 import type { FullAyahData } from "@/lib/types";
-import { getLessonAction } from "@/app/actions";
-import { PrayerBeadsIcon } from "@/components/icons";
+import type { GenerateLessonOutput } from "@/ai/flows/generate-lesson";
 import {
   Card,
   CardContent,
@@ -63,7 +60,7 @@ function TafsirContent({ content }: { content: string | null }) {
 
   if (urduTeachesUsContent && urduWhatToDoContent) {
     return (
-      <div className="space-y-4">
+      <div className="space-y-4" dir="rtl">
         <div>
           <h3 className="font-bold text-lg mb-2 text-primary">{urduTeachesUsTitle}</h3>
           <p className="text-base text-foreground/90">{urduTeachesUsContent}</p>
@@ -76,66 +73,25 @@ function TafsirContent({ content }: { content: string | null }) {
     );
   }
 
-  // Fallback for old format
-  const sections = content.split(/\d\.\s*\*\*/).filter(s => s.trim() !== '');
-
-  if (sections.length > 0) {
-    return (
-        <div className="space-y-4">
-            {sections.map((section, index) => {
-                const parts = section.split(':**');
-                if (parts.length < 2) {
-                    return <p key={index}>{section.trim()}</p>;
-                }
-                const title = parts[0].replace(/\*/g, '').trim();
-                const text = parts.slice(1).join(':**').trim();
-                return (
-                    <div key={index}>
-                        <h3 className="font-bold text-lg mb-2 text-primary">{title}</h3>
-                        <p className="text-base text-foreground/90">{text}</p>
-                    </div>
-                );
-            })}
-        </div>
-    );
-  }
-
+  // Fallback for old format or if parsing fails
   return <p>{content}</p>;
 }
 
 export function ReflectionClient({
   initialAyahData,
+  initialLessonData,
 }: {
   initialAyahData: FullAyahData;
+  initialLessonData: GenerateLessonOutput;
 }) {
-  const [isPending, startTransition] = useTransition();
 
-  const [lesson, setLesson] = useState<{
-    loading: boolean;
+  const [lesson] = useState({
+    loading: false,
     data: {
-      english: string | null;
-      urdu: string | null;
-    } | null;
-  }>({
-    loading: true,
-    data: null,
+      english: initialLessonData.englishLesson,
+      urdu: initialLessonData.urduLesson
+    },
   });
-
-  useEffect(() => {
-    const generateInsights = () => {
-      startTransition(async () => {
-        const result = await getLessonAction({
-          dailyAyah: initialAyahData.arabic.text,
-          englishTranslation: initialAyahData.english.text,
-          urduTranslation: initialAyahData.urdu.text,
-        });
-        setLesson({ loading: false, data: { english: result.englishLesson, urdu: result.urduLesson } });
-      });
-    };
-
-    generateInsights();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [initialAyahData]);
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -234,7 +190,7 @@ export function ReflectionClient({
                     </div>
                   </TabsContent>
                   <TabsContent value="urdu" className="mt-4 space-y-4 pt-4">
-                    <div dir="rtl" className="space-y-4 text-base text-foreground/90 max-h-[60vh] overflow-y-auto pr-2 text-right">
+                    <div className="space-y-4 text-base text-foreground/90 max-h-[60vh] overflow-y-auto pr-2 text-right">
                       <TafsirContent content={lesson.data?.urdu || ''} />
                     </div>
                   </TabsContent>
