@@ -40,13 +40,16 @@ const prompt = ai.definePrompt({
 
   Based on the Ayah provided, generate two separate lessons, one in English and one in Urdu.
 
-  For each language, answer the following two questions directly and concisely:
-  1.  **What This Ayah Teaches Us:** Explain the core moral and lesson from this verse.
-  2.  **What You Should Do:** Provide clear, actionable steps that a person should take based on these teachings.
+  For the English lesson, provide answers to:
+  - **What This Ayah Teaches Us:** Explain the core moral and lesson from this verse.
+  - **What You Should Do:** Provide clear, actionable steps that a person should take based on these teachings.
   
-  Do not provide a general explanation or context of the Ayah. Focus only on the moral and the actions.
+  For the Urdu lesson, provide answers to:
+  - **یہ آیت ہمیں کیا سکھاتی ہے:** (Explain the core moral and lesson from this verse in Urdu).
+  - **آپ کو کیا کرنا چاہئے:** (Provide clear, actionable steps that a person should take based on these teachings in Urdu).
 
-  Structure the output for each language with the specified bolded headings.
+  Do not provide a general explanation or context of the Ayah. Focus only on the moral and the actions.
+  Ensure the output for each language is clearly structured with the specified bolded headings.
   `,
 });
 

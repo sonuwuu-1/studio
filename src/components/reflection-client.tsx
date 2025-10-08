@@ -24,10 +24,62 @@ import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 function TafsirContent({ content }: { content: string | null }) {
-    if (!content) return null;
+  if (!content) return null;
 
-    const sections = content.split(/\d\.\s*\*\*/).filter(s => s.trim() !== '');
+  const parseSection = (title: string) => {
+    const regex = new RegExp(`\\*\\*${title}:\\*\\*([\\s\\S]*?)(?=\\n\\*\\*|$)`, 'i');
+    const match = content.match(regex);
+    return match ? match[1].trim() : null;
+  };
+  
+  const teachesUsTitle = "What This Ayah Teaches Us";
+  const whatToDoTitle = "What You Should Do";
+  
+  const teachesUsContent = parseSection(teachesUsTitle);
+  const whatToDoContent = parseSection(whatToDoTitle);
+  
+  // Urdu titles
+  const urduTeachesUsTitle = "یہ آیت ہمیں کیا سکھاتی ہے";
+  const urduWhatToDoTitle = "آپ کو کیا کرنا چاہئے";
 
+  const urduTeachesUsContent = parseSection(urduTeachesUsTitle);
+  const urduWhatToDoContent = parseSection(urduWhatToDoTitle);
+
+
+  if (teachesUsContent && whatToDoContent) {
+    return (
+      <div className="space-y-4">
+        <div>
+          <h3 className="font-bold text-lg mb-2 text-primary">{teachesUsTitle}</h3>
+          <p className="text-base text-foreground/90">{teachesUsContent}</p>
+        </div>
+        <div>
+          <h3 className="font-bold text-lg mb-2 text-primary">{whatToDoTitle}</h3>
+          <p className="text-base text-foreground/90">{whatToDoContent}</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (urduTeachesUsContent && urduWhatToDoContent) {
+    return (
+      <div className="space-y-4">
+        <div>
+          <h3 className="font-bold text-lg mb-2 text-primary">{urduTeachesUsTitle}</h3>
+          <p className="text-base text-foreground/90">{urduTeachesUsContent}</p>
+        </div>
+        <div>
+          <h3 className="font-bold text-lg mb-2 text-primary">{urduWhatToDoTitle}</h3>
+          <p className="text-base text-foreground/90">{urduWhatToDoContent}</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Fallback for old format
+  const sections = content.split(/\d\.\s*\*\*/).filter(s => s.trim() !== '');
+
+  if (sections.length > 0) {
     return (
         <div className="space-y-4">
             {sections.map((section, index) => {
@@ -46,6 +98,9 @@ function TafsirContent({ content }: { content: string | null }) {
             })}
         </div>
     );
+  }
+
+  return <p>{content}</p>;
 }
 
 export function ReflectionClient({
