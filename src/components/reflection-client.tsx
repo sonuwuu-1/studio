@@ -51,7 +51,7 @@ function TafsirContent({ content }: { content: string | null }) {
           <h3 className="font-bold text-lg mb-2 text-primary">{teachesUsTitle}</h3>
           <p className="text-base text-foreground/90" dangerouslySetInnerHTML={{ __html: teachesUsContent }} />
         </div>
-        <div>
+        <div className="pt-2">
           <h3 className="font-bold text-lg mb-2 text-primary">{whatToDoTitle}</h3>
           <p className="text-base text-foreground/90" dangerouslySetInnerHTML={{ __html: whatToDoContent }} />
         </div>
@@ -66,7 +66,7 @@ function TafsirContent({ content }: { content: string | null }) {
           <h3 className="font-bold text-lg mb-2 text-primary">{urduTeachesUsTitle}</h3>
           <p className="text-base text-foreground/90" dangerouslySetInnerHTML={{ __html: urduTeachesUsContent }} />
         </div>
-        <div>
+        <div className="pt-2">
           <h3 className="font-bold text-lg mb-2 text-primary">{urduWhatToDoTitle}</h3>
           <p className="text-base text-foreground/90" dangerouslySetInnerHTML={{ __html: urduWhatToDoContent }} />
         </div>
