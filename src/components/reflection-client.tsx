@@ -54,7 +54,6 @@ export function ReflectionClient({
   const heroImage = PlaceHolderImages.find((img) => img.id === "hero-banner");
 
   const [currentUser, setCurrentUser] = useState<User>(USERS[0]);
-  const [otherUser, setOtherUser] = useState<User>(USERS[1]);
   const [reflections, setReflections] = useState<ReflectionsState>({
     user1: "",
     user2: "",
@@ -73,10 +72,6 @@ export function ReflectionClient({
     data: null,
     open: false,
   });
-
-  useEffect(() => {
-    setOtherUser(USERS.find((u) => u.id !== currentUser.id)!);
-  }, [currentUser]);
 
   const handleUserChange = (userId: string) => {
     setCurrentUser(USERS.find((u) => u.id === userId)!);
@@ -169,38 +164,6 @@ export function ReflectionClient({
         )}
 
         <div className="container mx-auto -mt-32 max-w-4xl space-y-8 px-4 pb-12 md:-mt-40">
-          <Card className="overflow-hidden shadow-lg">
-            <CardHeader>
-              <CardTitle className="font-headline text-xl text-primary">
-                Reflection Status
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="grid grid-cols-2 gap-4 text-center">
-              {[currentUser, otherUser].map((user) => (
-                <div key={user.id} className="flex flex-col items-center gap-2">
-                  <Avatar className="h-20 w-20 border-4 border-card">
-                    <AvatarImage src={user.avatar} alt={user.name} />
-                    <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
-                  </Avatar>
-                  <p className="font-bold">{user.name}</p>
-                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                    {readStatuses[user.id] ? (
-                      <>
-                        <CheckCircle2 className="h-5 w-5 text-green-500" />
-                        <span>Read</span>
-                      </>
-                    ) : (
-                      <>
-                        <Circle className="h-5 w-5 text-red-500" />
-                        <span>Not Read</span>
-                      </>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </CardContent>
-          </Card>
-
           <Card className="shadow-lg">
             <CardHeader>
               <CardTitle className="font-headline text-2xl text-primary">
@@ -284,19 +247,6 @@ export function ReflectionClient({
                   )}
                   Get Personalized Insights
                 </Button>
-              </div>
-              <Separator />
-              <div>
-                <h3 className="mb-2 font-bold">{otherUser.name}'s Reflection</h3>
-                <div className="min-h-[80px] rounded-md border bg-muted/50 p-4">
-                  {reflections[otherUser.id] ? (
-                    <p className="text-muted-foreground">{reflections[otherUser.id]}</p>
-                  ) : (
-                    <p className="italic text-muted-foreground">
-                      {otherUser.name} has not shared any thoughts yet.
-                    </p>
-                  )}
-                </div>
               </div>
             </CardContent>
              <CardFooter className="flex flex-wrap items-center justify-center gap-4 text-sm text-muted-foreground">
