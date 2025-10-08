@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import {
   BookOpen,
   Loader2,
@@ -13,57 +13,48 @@ import type { FullAyahData } from "@/lib/types";
 import { PAST_REFLECTIONS } from "@/lib/mock-data";
 import { getPersonalizedInsightsAction } from "@/app/actions";
 import { PrayerBeadsIcon } from "@/components/icons";
-import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
   CardDescription,
-  CardFooter,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
-import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useToast } from "@/hooks/use-toast";
 
 export function ReflectionClient({
   initialAyahData,
 }: {
   initialAyahData: FullAyahData;
 }) {
-  const { toast } = useToast();
   const [isPending, startTransition] = useTransition();
 
   const [insights, setInsights] = useState<{
     loading: boolean;
     data: string | null;
-    open: boolean;
   }>({
-    loading: false,
+    loading: true,
     data: null,
-    open: false,
   });
 
-  const handleGetInsights = async () => {
-    setInsights({ loading: true, data: null, open: true });
-    startTransition(async () => {
-      const result = await getPersonalizedInsightsAction({
-        dailyAyah: initialAyahData.arabic.text,
-        englishTranslation: initialAyahData.english.text,
-        urduTranslation: initialAyahData.urdu.text,
-        pastReflections: PAST_REFLECTIONS,
+  useEffect(() => {
+    const generateInsights = () => {
+      startTransition(async () => {
+        const result = await getPersonalizedInsightsAction({
+          dailyAyah: initialAyahData.arabic.text,
+          englishTranslation: initialAyahData.english.text,
+          urduTranslation: initialAyahData.urdu.text,
+          pastReflections: PAST_REFLECTIONS,
+        });
+        setInsights({ loading: false, data: result.insights });
       });
-      setInsights({ loading: false, data: result.insights, open: true });
-    });
-  };
+    };
+
+    generateInsights();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialAyahData]);
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -122,16 +113,6 @@ export function ReflectionClient({
                     </Label>
                     <p className="text-lg">{initialAyahData.english.text}</p>
                   </div>
-                  <div className="flex justify-end pt-4">
-                    <Button onClick={handleGetInsights} disabled={isPending}>
-                      {isPending ? (
-                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      ) : (
-                        <Sparkles className="mr-2 h-4 w-4" />
-                      )}
-                      Get Personalized Insights
-                    </Button>
-                  </div>
                 </TabsContent>
                 <TabsContent value="urdu" className="mt-4 space-y-4 pt-4">
                   <div dir="rtl" className="text-right">
@@ -140,48 +121,36 @@ export function ReflectionClient({
                     </Label>
                     <p className="font-body text-xl">{initialAyahData.urdu.text}</p>
                   </div>
-                  <div className="flex justify-end pt-4" dir="rtl">
-                    <Button onClick={handleGetInsights} disabled={isPending}>
-                      {isPending ? (
-                        <Loader2 className="ml-2 h-4 w-4 animate-spin" />
-                      ) : (
-                        <Sparkles className="ml-2 h-4 w-4" />
-                      )}
-                      ذاتی بصیرت حاصل کریں۔
-                    </Button>
-                  </div>
                 </TabsContent>
               </Tabs>
             </CardContent>
-             <CardFooter className="flex flex-wrap items-center justify-between gap-6 rounded-b-lg bg-primary/5 py-4 text-sm text-muted-foreground">
-                <div className="flex items-center gap-2"><BookOpen className="h-4 w-4 text-primary"/><span>Read</span></div>
-                <div className="flex items-center gap-2"><PrayerBeadsIcon className="h-4 w-4 text-primary"/><span>Reflect</span></div>
-                <div className="flex items-center gap-2"><Sparkles className="h-4 w-4 text-primary"/><span>Discover</span></div>
-            </CardFooter>
           </Card>
-
-        </div>
-      </main>
-
-      <Dialog open={insights.open} onOpenChange={(open) => setInsights(p => ({...p, open}))}>
-        <DialogContent className="sm:max-w-[425px]">
-          <DialogHeader>
-            <DialogTitle className="font-headline text-2xl text-primary">Personalized Insights</DialogTitle>
-          </DialogHeader>
-          <div className="py-4">
-            {insights.loading ? (
-                <div className="flex flex-col items-center justify-center gap-4">
+          
+          <Card className="shadow-lg">
+              <CardHeader>
+                <CardTitle className="font-headline text-2xl text-primary">
+                  Tafsir
+                </CardTitle>
+                <CardDescription>
+                  Personalized insights based on today's Ayah.
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+              {insights.loading ? (
+                <div className="flex flex-col items-center justify-center gap-4 py-8">
                     <Loader2 className="h-8 w-8 animate-spin text-primary" />
                     <p className="text-muted-foreground">Generating your personalized summary...</p>
                 </div>
             ) : (
-                 <div className="space-y-4 text-sm text-foreground/90 max-h-[60vh] overflow-y-auto pr-2">
+                 <div className="space-y-4 text-base text-foreground/90 max-h-[60vh] overflow-y-auto pr-2">
                     {insights.data?.split('\n').map((line, i) => <p key={i}>{line}</p>)}
                 </div>
             )}
-          </div>
-        </DialogContent>
-      </Dialog>
+              </CardContent>
+          </Card>
+
+        </div>
+      </main>
     </div>
   );
 }
