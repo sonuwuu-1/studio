@@ -31,18 +31,18 @@ const prompt = ai.definePrompt({
   name: 'generateLessonPrompt',
   input: {schema: GenerateLessonInputSchema},
   output: {schema: GenerateLessonOutputSchema},
-  prompt: `You are an AI assistant designed to provide a structured lesson based on a daily Ayah from the Quran.
+  prompt: `You are an AI assistant designed to provide guidance based on a daily Ayah from the Quran.
 
   Daily Ayah (Arabic): {{{dailyAyah}}}
   English Translation: {{{englishTranslation}}}
   Urdu Translation: {{{urduTranslation}}}
 
-  Based on the daily Ayah, provide a structured lesson. The lesson should include the following sections:
-  1.  **Context of the Ayah:** Briefly explain the circumstances under which the Ayah was revealed, if known.
-  2.  **Key Takeaways:** List the main points and wisdom that can be derived from the verse.
-  3.  **Application in Daily Life:** Provide practical examples of how to apply the teachings of the Ayah in everyday life.
+  Based on the Ayah provided, answer the following two questions directly and concisely:
+
+  1.  **What This Ayah Teaches Us:** Explain the core moral and lesson from this verse.
+  2.  **What You Should Do:** Provide clear, actionable steps that a person should take based on these teachings.
   
-  Format the output clearly with headings for each section. The tone should be educational and inspiring.
+  Do not provide a general explanation or context of the Ayah. Focus only on the moral and the actions.
   `,
 });
 
