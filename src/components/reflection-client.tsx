@@ -118,22 +118,22 @@ export function ReflectionClient({
   return (
     <div className="min-h-screen bg-background text-foreground">
       <header className="sticky top-0 z-10 w-full border-b bg-background/80 backdrop-blur-sm">
-        <div className="container mx-auto flex h-20 items-center justify-between px-4">
-          <div className="flex items-center gap-3">
-            <Star className="h-8 w-8 text-primary" />
-            <h1 className="font-headline text-2xl font-bold text-primary md:text-3xl">
+        <div className="container mx-auto flex h-16 items-center justify-between px-4 md:h-20">
+          <div className="flex items-center gap-2 md:gap-3">
+            <Star className="h-6 w-6 text-primary md:h-8 md:w-8" />
+            <h1 className="font-headline text-xl font-bold text-primary md:text-3xl">
               Daily Ayah Reflections
             </h1>
           </div>
           <div className="flex items-center space-x-2">
             <Moon className="h-5 w-5" />
-            <span className="text-sm">Dark Mode</span>
+            <span className="hidden text-sm md:inline">Dark Mode</span>
           </div>
         </div>
       </header>
 
       <main>
-        <div className="container mx-auto max-w-4xl space-y-8 px-4 pb-12 pt-8">
+        <div className="container mx-auto max-w-4xl space-y-8 px-4 pb-12 pt-4 md:pt-8">
           <Card className="overflow-hidden shadow-lg">
             <CardHeader className="bg-primary/5">
               <CardTitle className="font-headline text-2xl text-primary">
@@ -145,10 +145,10 @@ export function ReflectionClient({
                 {initialAyahData.arabic.numberInSurah}
               </CardDescription>
             </CardHeader>
-            <CardContent className="space-y-6 pt-6">
+            <CardContent className="space-y-6 p-4 pt-6 md:p-6">
               <p
                 dir="rtl"
-                className="font-headline text-right text-4xl leading-relaxed text-foreground"
+                className="font-headline text-right text-3xl leading-relaxed text-foreground md:text-4xl"
               >
                 {initialAyahData.arabic.text}
               </p>
@@ -194,7 +194,7 @@ export function ReflectionClient({
                   A lesson based on today's Ayah.
                 </CardDescription>
               </CardHeader>
-              <CardContent>
+              <CardContent className="p-4 md:p-6">
               {lesson.loading ? (
                 <div className="flex flex-col items-center justify-center gap-4 py-8">
                     <Loader2 className="h-8 w-8 animate-spin text-primary" />
