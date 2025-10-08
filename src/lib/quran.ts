@@ -13,22 +13,28 @@ function getCurrentDateInIST(): Date {
   return istDate;
 }
 
-// Simple pseudo-random number generator for deterministic results
-function seededRandom(seed: number) {
-  let x = Math.sin(seed) * 10000;
-  return x - Math.floor(x);
+// Set a fixed start date (epoch) to calculate days from.
+// Let's use January 1, 2024, in UTC.
+const EPOCH_START = new Date('2024-01-01T00:00:00Z');
+
+function getDaysSinceEpoch(): number {
+    const now = getCurrentDateInIST();
+    // Reset time part to get the start of the day in IST
+    const today = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+    const diffTime = Math.abs(today.getTime() - EPOCH_START.getTime());
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    return diffDays;
 }
+
 
 export async function getDailyAyah(): Promise<FullAyahData | null> {
   try {
-    // Use the date in IST to generate a daily-stable random number
-    const today = getCurrentDateInIST();
-    // Use year, month, and day for the seed
-    const seed = today.getUTCFullYear() * 10000 + (today.getUTCMonth() + 1) * 100 + today.getUTCDate();
+    const daysSinceEpoch = getDaysSinceEpoch();
     
-    const randomAyahNumber = Math.floor(seededRandom(seed) * TOTAL_AYAH_COUNT) + 1;
+    // Cycle through all ayahs sequentially. This prevents repetition for over 17 years.
+    const ayahNumberForToday = (daysSinceEpoch % TOTAL_AYAH_COUNT) + 1;
 
-    const response = await fetch(`${API_BASE_URL}/${randomAyahNumber}/editions/${EDITIONS}`, { 
+    const response = await fetch(`${API_BASE_URL}/${ayahNumberForToday}/editions/${EDITIONS}`, { 
         // Cache for a day, but Next.js fetch with POST body (used by server actions) might bypass it.
         // Server-side generation of this page will cache the result until the next build or revalidation.
         next: { revalidate: 86400 } // Revalidate every 24 hours
