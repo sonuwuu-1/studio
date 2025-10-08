@@ -6,6 +6,7 @@ import {
   Loader2,
   Moon,
   Sparkles,
+  Star,
 } from "lucide-react";
 
 import type { FullAyahData, User } from "@/lib/types";
@@ -92,7 +93,7 @@ export function ReflectionClient({
       <header className="sticky top-0 z-10 w-full border-b bg-background/80 backdrop-blur-sm">
         <div className="container mx-auto flex h-20 items-center justify-between px-4">
           <div className="flex items-center gap-3">
-            <Moon className="h-8 w-8 text-primary" />
+            <Star className="h-8 w-8 text-primary" />
             <h1 className="font-headline text-2xl font-bold text-primary md:text-3xl">
               Daily Ayah Reflections
             </h1>
@@ -110,8 +111,8 @@ export function ReflectionClient({
 
       <main>
         <div className="container mx-auto max-w-4xl space-y-8 px-4 pb-12 pt-8">
-          <Card className="shadow-lg">
-            <CardHeader>
+          <Card className="overflow-hidden shadow-lg">
+            <CardHeader className="bg-primary/5">
               <CardTitle className="font-headline text-2xl text-primary">
                 Today's Ayah
               </CardTitle>
@@ -121,10 +122,10 @@ export function ReflectionClient({
                 {initialAyahData.arabic.numberInSurah}
               </CardDescription>
             </CardHeader>
-            <CardContent className="space-y-6">
+            <CardContent className="space-y-6 pt-6">
               <p
                 dir="rtl"
-                className="font-headline text-right text-3xl leading-relaxed text-foreground"
+                className="font-headline text-right text-4xl leading-relaxed text-foreground"
               >
                 {initialAyahData.arabic.text}
               </p>
@@ -134,26 +135,27 @@ export function ReflectionClient({
                   <TabsTrigger value="english">English</TabsTrigger>
                   <TabsTrigger value="urdu">Urdu</TabsTrigger>
                 </TabsList>
-                <TabsContent value="english" className="mt-4 space-y-4">
+                <TabsContent value="english" className="mt-4 space-y-4 pt-4">
                   <div>
-                    <Label className="font-bold text-muted-foreground">
+                    <Label className="font-bold uppercase tracking-wider text-muted-foreground">
                       Transliteration
                     </Label>
-                    <p className="italic">{initialAyahData.transliteration.text}</p>
+                    <p className="italic text-lg">{initialAyahData.transliteration.text}</p>
                   </div>
+                  <Separator />
                   <div>
-                    <Label className="font-bold text-muted-foreground">
+                    <Label className="font-bold uppercase tracking-wider text-muted-foreground">
                       Meaning
                     </Label>
-                    <p>{initialAyahData.english.text}</p>
+                    <p className="text-lg">{initialAyahData.english.text}</p>
                   </div>
                 </TabsContent>
-                <TabsContent value="urdu" className="mt-4 space-y-4">
+                <TabsContent value="urdu" className="mt-4 space-y-4 pt-4">
                   <div dir="rtl" className="text-right">
-                    <Label className="font-bold text-muted-foreground">
+                    <Label className="font-bold uppercase tracking-wider text-muted-foreground">
                       ترجمہ
                     </Label>
-                    <p className="font-body">{initialAyahData.urdu.text}</p>
+                    <p className="font-body text-xl">{initialAyahData.urdu.text}</p>
                   </div>
                 </TabsContent>
               </Tabs>
@@ -170,14 +172,14 @@ export function ReflectionClient({
               <div>
                 <Label
                   htmlFor="reflection"
-                  className="mb-2 block font-bold"
+                  className="mb-2 block text-lg font-semibold"
                 >{`What did you learn today, ${currentUser.name}?`}</Label>
                 <Textarea
                   id="reflection"
                   placeholder="Share your thoughts..."
                   value={reflection}
                   onChange={handleReflectionChange}
-                  className="min-h-[120px]"
+                  className="min-h-[120px] text-base"
                 />
               </div>
               <div className="flex flex-col items-center justify-between gap-4 sm:flex-row">
@@ -195,10 +197,10 @@ export function ReflectionClient({
                 </Button>
               </div>
             </CardContent>
-             <CardFooter className="flex flex-wrap items-center justify-center gap-4 text-sm text-muted-foreground">
-                    <div className="flex items-center gap-2"><BookOpen className="h-4 w-4"/><span>Read</span></div>
-                    <div className="flex items-center gap-2"><PrayerBeadsIcon className="h-4 w-4"/><span>Reflect</span></div>
-                    <div className="flex items-center gap-2"><Sparkles className="h-4 w-4"/><span>Discover</span></div>
+             <CardFooter className="flex flex-wrap items-center justify-center gap-6 rounded-b-lg bg-primary/5 py-4 text-sm text-muted-foreground">
+                    <div className="flex items-center gap-2"><BookOpen className="h-4 w-4 text-primary"/><span>Read</span></div>
+                    <div className="flex items-center gap-2"><PrayerBeadsIcon className="h-4 w-4 text-primary"/><span>Reflect</span></div>
+                    <div className="flex items-center gap-2"><Sparkles className="h-4 w-4 text-primary"/><span>Discover</span></div>
                 </CardFooter>
           </Card>
         </div>
