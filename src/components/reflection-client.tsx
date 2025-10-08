@@ -23,6 +23,32 @@ import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
+function TafsirContent({ content }: { content: string | null }) {
+    if (!content) return null;
+
+    const sections = content.split(/\d\.\s*\*\*/).filter(s => s.trim() !== '');
+
+    return (
+        <div className="space-y-4">
+            {sections.map((section, index) => {
+                const parts = section.split(':**');
+                if (parts.length < 2) {
+                    return <p key={index}>{section.trim()}</p>;
+                }
+                const title = parts[0].replace(/\*/g, '').trim();
+                const text = parts.slice(1).join(':**').trim();
+                return (
+                    <div key={index}>
+                        <h3 className="font-bold text-lg mb-2 text-primary">{title}</h3>
+                        <p className="text-base text-foreground/90">{text}</p>
+                    </div>
+                );
+            })}
+        </div>
+    );
+}
+
+
 export function ReflectionClient({
   initialAyahData,
 }: {
@@ -141,7 +167,7 @@ export function ReflectionClient({
                 </div>
             ) : (
                  <div className="space-y-4 text-base text-foreground/90 max-h-[60vh] overflow-y-auto pr-2">
-                    {lesson.data?.split('\n').map((line, i) => <p key={i}>{line}</p>)}
+                    <TafsirContent content={lesson.data} />
                 </div>
             )}
               </CardContent>
